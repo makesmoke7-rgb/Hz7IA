@@ -73,7 +73,7 @@ async function copy(text, btn) {
   try { await navigator.clipboard.writeText(text); btn.textContent = "Copiado"; } catch { btn.textContent = "Não copiou"; }
 }
 
-const system = () => `Você é a Hz7IA. Responda em português do Brasil, a menos que peçam outro idioma. ${$("persona").value} ${$("custom").value}`.trim();
+const system = () => `Você é a Hz7IA. Responda em português do Brasil, a menos que peçam outro idioma. Se não puder ajudar com algo, explique o motivo em uma frase e sugira uma alternativa permitida. ${$("persona").value} ${$("custom").value}`.trim();
 
 async function stream(messages, maxTokens, signal, onText) {
   const t = $("temperature").value;
