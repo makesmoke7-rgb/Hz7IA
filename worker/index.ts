@@ -84,7 +84,14 @@ async function image(req: Request, env: Env) {
   try { prompt = String(((await req.json()) as any).prompt ?? "").trim(); } catch {}
   if (!prompt || prompt.length > 2048) return fail(400, "Descreva a imagem com até 2048 caracteres.");
   try {
-    const out = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt, steps: 8 });
+    const form = new FormData();
+    form.append("prompt", prompt);
+    form.append("width", "1024");
+    form.append("height", "1024");
+    const encoded = new Response(form); // serializa o multipart e gera o content-type
+    const out = await env.AI.run("@cf/black-forest-labs/flux-2-klein-4b", {
+      multipart: { body: encoded.body, contentType: encoded.headers.get("content-type") },
+    });
     if (!out.image) return fail(502, "O gerador não devolveu imagem.");
     return reply(200, { image: out.image });
   } catch (e) {
