@@ -78,6 +78,21 @@ function normalize(upstream: ReadableStream<Uint8Array>, parse: (d: string) => R
   });
 }
 
+async function image(req: Request, env: Env) {
+  if (!env.AI) return fail(503, "Geração de imagens não configurada (binding AI ausente).");
+  let prompt = "";
+  try { prompt = String(((await req.json()) as any).prompt ?? "").trim(); } catch {}
+  if (!prompt || prompt.length > 2048) return fail(400, "Descreva a imagem com até 2048 caracteres.");
+  try {
+    const out = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt, steps: 4 });
+    if (!out.image) return fail(502, "O gerador não devolveu imagem.");
+    return reply(200, { image: out.image });
+  } catch (e) {
+    console.error("image_error");
+    return fail(502, `Não foi possível gerar a imagem. ${e instanceof Error ? e.message.slice(0, 200) : ""}`.trim());
+  }
+}
+
 async function chat(req: Request, env: Env) {
   const raw = await req.text();
   if (raw.length > MAX_BODY) return fail(413, "Conversa grande demais. Comece um novo chat.");
@@ -128,6 +143,7 @@ export default {
       return reply(200, (Object.keys(providers) as ProviderId[]).map((id) => ({
         id, label: providers[id].label, missing: missing(env, id), model: env[providers[id].modelVar] ?? "",
       })));
+    if (pathname === "/api/image" && req.method === "POST") return image(req, env);
     if (pathname === "/api/chat" && req.method === "POST") return chat(req, env);
     return fail(404, "Não encontrado.");
   },

@@ -53,3 +53,9 @@ test("repete sem temperature quando o modelo recusa", async () => {
   assert.equal(seen.length, 2);
   assert.equal(seen[1].body.temperature, undefined);
 });
+
+test("gera imagem pelo binding AI", async () => {
+  const req = new Request("http://l/api/image", { method: "POST", headers: { authorization: "Bearer t" }, body: JSON.stringify({ prompt: "gato" }) });
+  const r = await worker.fetch(req, { APP_TOKEN: "t", AI: { run: async () => ({ image: "abc" }) } });
+  assert.deepEqual(await r.json(), { image: "abc" });
+});

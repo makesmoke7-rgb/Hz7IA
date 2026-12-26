@@ -4,7 +4,7 @@ const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 let chats = load("hz7.chats", []), current = null, running = null, attached = null, editing = null;
 
 const save = () => {
-  try { localStorage.setItem("hz7.chats", JSON.stringify(chats)); }
+  try { localStorage.setItem("hz7.chats", JSON.stringify(chats, (k, v) => (k === "image" ? undefined : v))); }
   catch { $("status").textContent = "Memória cheia: apague conversas antigas"; }
 };
 const cfg = load("hz7.cfg", {});
@@ -45,10 +45,16 @@ function bubble(m, i) {
   el.className = "msg " + m.role; body.className = "body"; tools.className = "tools";
   if (m.role === "user") body.textContent = m.content;
   else body.innerHTML = md(m.content);
+  if (m.image) {
+    const img = document.createElement("img"), link = document.createElement("a");
+    img.src = link.href = "data:image/jpeg;base64," + m.image; img.alt = m.content;
+    link.download = "hz7ia.jpg"; link.textContent = "⬇ Baixar imagem";
+    body.append(img, link);
+  }
   if (m.note) { const n = document.createElement("p"); n.className = "err"; n.textContent = m.note; body.append(n); }
   if (m.content) tools.append(button("Copiar", (e) => copy(m.content, e.target)));
   if (m.role === "user") tools.append(button("Editar", () => { if (running) return; editing = i; $("input").value = m.content; grow(); $("input").focus(); $("status").textContent = "Editando mensagem"; }));
-  else if (i === current.messages.length - 1) tools.append(button("Regenerar", () => { if (running) return; current.messages.pop(); generate(current); }));
+  else if (i === current.messages.length - 1) tools.append(button("Regenerar", () => { if (running) return; const old = current.messages.pop(); old.prompt ? draw(current, old.prompt) : generate(current); }));
   el.append(body, tools);
   return el;
 }
@@ -139,6 +145,35 @@ async function generate(chat) {
   render();
 }
 
+async function draw(chat, prompt) {
+  const reply = { role: "assistant", content: "", prompt };
+  chat.messages.push(reply);
+  const abort = (running = new AbortController());
+  render(); busy(true);
+  $("log").lastElementChild.firstElementChild.innerHTML = '<p class="typing">Criando imagem...</p>';
+  try {
+    const r = await fetch("/api/image", { method: "POST", signal: abort.signal, headers: { authorization: "Bearer " + $("token").value }, body: JSON.stringify({ prompt }) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || `Erro ${r.status}`);
+    reply.image = data.image;
+    reply.content = `Imagem criada: ${prompt}`;
+  } catch (e) {
+    reply.note = abort.signal.aborted ? "Geração interrompida." : e.message;
+  }
+  save();
+  if (running === abort) { running = null; busy(false); }
+  render();
+}
+
+let imageMode = false;
+function setImageMode(on) {
+  imageMode = on;
+  $("img").classList.toggle("primary", on);
+  $("img").setAttribute("aria-pressed", on);
+  $("input").placeholder = on ? "Descreva a imagem" : "Mensagem para a Hz7IA";
+}
+$("img").onclick = () => setImageMode(!imageMode);
+
 function grow() { const t = $("input"); t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }
 
 $("form").onsubmit = (e) => {
@@ -154,7 +189,7 @@ $("form").onsubmit = (e) => {
   $("input").value = ""; $("files").textContent = ""; grow();
   current.messages.push({ role: "user", content: text });
   save();
-  generate(current);
+  imageMode ? draw(current, text.slice(0, 2048)) : generate(current);
 };
 
 $("file").onchange = async (e) => {

@@ -3,6 +3,7 @@ export interface Msg { role: "user" | "assistant"; content: string }
 export interface ChatInput { model: string; messages: Msg[]; system?: string; temperature?: number; maxTokens: number }
 export interface Env {
   APP_TOKEN?: string;
+  AI?: { run(model: string, input: object): Promise<{ image?: string }> };
   ANTHROPIC_API_KEY?: string; ANTHROPIC_MODEL?: string;
   OPENAI_API_KEY?: string; OPENAI_MODEL?: string;
   GEMINI_API_KEY?: string; GEMINI_MODEL?: string;
