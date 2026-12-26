@@ -175,7 +175,12 @@ $("test").onclick = async () => {
   } catch (e) { $("testOut").textContent = "❌ " + e.message; }
 };
 
-$("log").onclick = (e) => { if (e.target.dataset.copy !== undefined) copy(e.target.nextElementSibling.textContent, e.target); };
+$("closePreview").onclick = () => $("preview").close();
+$("preview").onclose = () => { $("frame").srcdoc = ""; };
+$("log").onclick = (e) => {
+  if (e.target.dataset.preview !== undefined) { $("frame").srcdoc = e.target.parentElement.querySelector("code").textContent; $("preview").showModal(); }
+  if (e.target.dataset.copy !== undefined) copy(e.target.nextElementSibling.textContent, e.target);
+};
 $("input").oninput = grow;
 $("input").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && matchMedia("(pointer:fine)").matches) { e.preventDefault(); $("form").requestSubmit(); } };
 $("new").onclick = () => open(null);

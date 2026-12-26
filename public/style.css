@@ -49,3 +49,7 @@ small{color:var(--dim)}
   #menu{display:block}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
+pre button[data-preview]{right:80px;color:var(--text);border-color:var(--neon)}
+#preview{width:96vw;max-width:96vw;height:90dvh;padding:8px}
+#preview[open]{display:flex;flex-direction:column;gap:8px}
+#frame{flex:1;width:100%;border:0;border-radius:10px;background:#fff}

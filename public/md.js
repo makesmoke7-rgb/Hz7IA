@@ -4,12 +4,13 @@ function md(src) {
   const inline = (s) => s.split(/(`[^`\n]+`)/).map((p, i) => i % 2 ? `<code>${esc(p.slice(1, -1))}</code>`
     : esc(p).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>")
       .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')).join("");
-  let out = "", list = "", code = null;
+  let out = "", list = "", code = null, lang = "";
   const close = () => { if (list) out += `</${list}>`; list = ""; };
-  const block = () => `<pre><button type="button" data-copy>Copiar</button><code>${esc(code.join("\n"))}</code></pre>`;
+  const isPage = () => /^(html|svg)$/i.test(lang) || /^\s*(<!doctype html|<html)/i.test(code.join("\n"));
+  const block = () => `<pre>${isPage() ? '<button type="button" data-preview>▶ Visualizar</button>' : ""}<button type="button" data-copy>Copiar</button><code>${esc(code.join("\n"))}</code></pre>`;
   for (const line of src.split("\n")) {
     if (line.trimStart().startsWith("```")) {
-      if (code) { out += block(); code = null; } else { close(); code = []; }
+      if (code) { out += block(); code = null; } else { close(); code = []; lang = line.trim().slice(3).trim(); }
       continue;
     }
     if (code) { code.push(line); continue; }
