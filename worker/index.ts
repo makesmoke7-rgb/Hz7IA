@@ -1,5 +1,4 @@
 import { providers, type ChatInput, type Env, type Msg, type ProviderId } from "./providers";
-import { page } from "./page";
 
 const MAX_BODY = 400_000;
 const LIMIT = 20; // requisições por minuto por IP
@@ -120,7 +119,6 @@ async function chat(req: Request, env: Env) {
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(req.url);
-    if (pathname === "/" && req.method === "GET") return new Response(page, { headers: { "content-type": "text/html; charset=utf-8" } });
     if (!pathname.startsWith("/api/")) return fail(404, "Não encontrado.");
     if (limited(req.headers.get("cf-connecting-ip") ?? "local")) return fail(429, "Muitas requisições. Aguarde um minuto.");
     if (!env.APP_TOKEN) return fail(503, "Falta definir APP_TOKEN (sua senha de acesso).");

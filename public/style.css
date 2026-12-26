@@ -1,0 +1,51 @@
+:root{--bg:#07040d;--panel:#10091c;--line:#2d1a4a;--neon:#a855f7;--text:#f1eafc;--dim:#9d8fb5}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif;overflow:hidden}
+body{display:flex;height:100dvh}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+button{cursor:pointer;transition:.2s}button:hover{border-color:var(--neon)}
+.primary{background:linear-gradient(135deg,#7e22ce,#a855f7);border:0;box-shadow:0 0 18px #a855f755}
+#splash{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;animation:out .4s .7s forwards}
+#splash img{width:96px;filter:drop-shadow(0 0 24px var(--neon));animation:pulse 1s infinite alternate}
+@keyframes out{to{opacity:0;visibility:hidden}}@keyframes pulse{to{transform:scale(1.1)}}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+aside{width:270px;flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:10px;padding:14px;z-index:5;transition:transform .25s}
+.brand{display:flex;gap:10px;align-items:center;font-size:20px}.brand img{width:34px}
+#list{flex:1;overflow-y:auto}
+.chat{display:flex;border-radius:10px;margin-bottom:4px}.chat.on{background:#2a1447}
+.chat button{background:none;border:0}.chat button:first-child{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+header{display:flex;gap:12px;align-items:center;padding:10px 14px;z-index:2}
+#title{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#status{color:var(--neon);font-size:13px}
+#menu{display:none}
+#core{position:absolute;left:0;top:6%;width:100%;height:55%;pointer-events:none;transition:opacity .6s,transform .6s}
+.talking #core{opacity:.2;transform:translateY(-8%) scale(.8)}
+#hero{position:absolute;top:60%;width:100%;text-align:center;pointer-events:none}
+#hero h1{font-size:44px;color:#e9d5ff;text-shadow:0 0 24px var(--neon)}#hero p{color:var(--dim)}
+.talking #hero{display:none}
+#log{flex:1;overflow-y:auto;padding:0 14px 14px;z-index:1}
+.msg{max-width:760px;margin:0 auto 18px;animation:in .25s;overflow-wrap:anywhere}
+.msg.user .body{background:#2a1447;border-radius:16px;padding:10px 14px;margin-left:auto;width:fit-content;max-width:90%;white-space:pre-wrap}
+.tools{display:flex;gap:6px;margin-top:4px}.msg.user .tools{justify-content:flex-end}
+.tools button,pre button{font-size:12px;padding:3px 9px;color:var(--dim)}
+.body h3,.body h4{margin:12px 0 6px}.body p,.body ul,.body ol{margin-bottom:8px}.body ul,.body ol{padding-left:22px}.body a{color:#c084fc}
+code{background:#1c1030;border-radius:5px;padding:1px 5px;font:14px ui-monospace,monospace}
+pre{position:relative;background:#0c0716;border:1px solid var(--line);border-radius:12px;padding:38px 12px 12px;margin-bottom:8px;overflow-x:auto}
+pre code{background:none;padding:0}pre button{position:absolute;top:6px;right:6px}
+.err{color:#fda4af}.typing{color:var(--neon);animation:pulse 1s infinite alternate}
+#form{z-index:2;width:100%;max-width:790px;margin:0 auto;padding:8px 14px calc(10px + env(safe-area-inset-bottom))}
+.bar{display:flex;gap:8px;align-items:flex-end}
+#input{flex:1;resize:none;max-height:160px;min-width:0}
+.icon{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:50%}
+label.icon{border:1px solid var(--line);cursor:pointer}
+#files{font-size:13px;color:var(--dim)}
+dialog{margin:auto;width:min(440px,94vw);max-height:90dvh;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 0 40px #a855f744}
+dialog::backdrop{background:#000a}
+dialog form,dialog label{display:flex;flex-direction:column;gap:5px}dialog form{gap:12px}
+small{color:var(--dim)}
+@media(max-width:760px){
+  aside{position:fixed;inset:0 auto 0 0;transform:translateX(-100%)}
+  .open aside{transform:none}
+  .open #shade{position:fixed;inset:0;background:#0009;z-index:4}
+  #menu{display:block}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}

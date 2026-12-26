@@ -53,8 +53,3 @@ test("repete sem temperature quando o modelo recusa", async () => {
   assert.equal(seen.length, 2);
   assert.equal(seen[1].body.temperature, undefined);
 });
-
-test("página de teste com script válido", async () => {
-  const html = await (await worker.fetch(new Request("http://l/"), {})).text();
-  assert.doesNotThrow(() => new Function(html.split("<script>")[1].split("</script>")[0]));
-});

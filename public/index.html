@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07040d">
+<title>Hz7IA</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="splash"><img src="/favicon.svg" alt="Hz7"></div>
+<aside id="side">
+  <div class="brand"><img src="/favicon.svg" alt=""><b>Hz7IA</b></div>
+  <button id="new" class="primary">+ Novo chat</button>
+  <nav id="list"></nav>
+  <button id="openCfg">⚙ Configurações</button>
+</aside>
+<div id="shade"></div>
+<main>
+  <header><button id="menu" aria-label="Menu">☰</button><b id="title">Hz7IA</b><span id="status"></span></header>
+  <canvas id="core" aria-hidden="true"></canvas>
+  <section id="hero"><h1>Hz7</h1><p>Como posso ajudar?</p></section>
+  <div id="log" aria-live="polite"></div>
+  <form id="form">
+    <div id="files"></div>
+    <div class="bar">
+      <label class="icon" title="Anexar texto ou código">＋<input id="file" type="file" hidden accept=".txt,.md,.csv,.json,.js,.ts,.tsx,.jsx,.py,.html,.css,.sql,.log,.xml,.yml,.yaml"></label>
+      <textarea id="input" rows="1" placeholder="Mensagem para a Hz7IA"></textarea>
+      <button id="send" class="primary icon" aria-label="Enviar">↑</button>
+    </div>
+  </form>
+</main>
+<dialog id="cfg">
+  <form method="dialog">
+    <h2>Configurações</h2>
+    <label>Senha de acesso (APP_TOKEN)<input id="token" type="password" autocomplete="current-password"></label>
+    <label>Provedor<select id="provider">
+      <option value="compatible">Compatível (Groq, OpenRouter...)</option>
+      <option value="anthropic">Anthropic Claude</option>
+      <option value="openai">OpenAI</option>
+      <option value="gemini">Google Gemini</option>
+    </select></label>
+    <label>Modelo<input id="model" placeholder="vazio = o definido na Cloudflare" autocapitalize="off"></label>
+    <label>Personalidade<select id="persona">
+      <option value="Seja equilibrada, clara e útil.">Equilibrada</option>
+      <option value="Seja direta e curta.">Direta</option>
+      <option value="Seja descontraída e bem-humorada.">Descontraída</option>
+      <option value="Seja uma professora paciente, com exemplos.">Professora</option>
+      <option value="Seja uma engenheira de software experiente e precisa.">Programadora</option>
+    </select></label>
+    <label>Instruções personalizadas<textarea id="custom" rows="3"></textarea></label>
+    <label>Temperatura (vazio = padrão)<input id="temperature" type="number" min="0" max="2" step="0.1" inputmode="decimal"></label>
+    <label>Limite de tokens<input id="maxTokens" type="number" min="1" max="64000" inputmode="numeric"></label>
+    <button type="button" id="test">Testar conexão</button>
+    <p id="testOut"></p>
+    <button class="primary">Salvar e fechar</button>
+    <small>As chaves de API ficam só na Cloudflare. As conversas ficam só neste navegador.</small>
+  </form>
+</dialog>
+<script src="/md.js"></script>
+<script src="/core.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
