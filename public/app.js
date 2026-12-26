@@ -156,7 +156,7 @@ async function draw(chat, prompt) {
     let english = "";
     try {
       await stream([{ role: "user", content: prompt }], 2048, abort.signal, (t) => (english += t),
-        "Translate the user's image request into one English image-generation prompt. Keep every requested subject, color, style and detail, and do not add new subjects. Reply with the prompt only.");
+        "Translate the user's image request into one English image-generation prompt. Keep every requested subject, color, style and detail, and do not add new subjects. Add fitting composition, camera framing, lighting, depth of field and natural poses. Never add nudity or sexual content; people are clothed. If the request is sexual, reply only with: a calm abstract purple neon landscape. Reply with the prompt only.");
     } catch (e) {
       if (abort.signal.aborted) throw e;
       english = "";
