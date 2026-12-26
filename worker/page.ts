@@ -24,7 +24,7 @@ $("go").onclick = async () => {
   let answer = "", ok = false, buf = "";
   try {
     const r = await fetch("/api/chat", { method: "POST", headers: { authorization: "Bearer " + $("pw").value },
-      body: JSON.stringify({ provider: $("pv").value, model: $("md").value.trim(), messages }) });
+      body: JSON.stringify({ provider: $("pv").value, model: $("md").value.trim(), messages, system: "Você é a Hz7IA. Responda sempre em português do Brasil, a menos que peçam outro idioma." }) });
     if (!r.ok) throw new Error((await r.json()).error);
     const reader = r.body.getReader(), dec = new TextDecoder();
     for (;;) {
