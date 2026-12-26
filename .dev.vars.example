@@ -1,0 +1,11 @@
+# Copie para .dev.vars (nunca envie ao GitHub) e preencha só o que for usar.
+APP_TOKEN=crie-uma-senha-longa
+ANTHROPIC_API_KEY=
+ANTHROPIC_MODEL=claude-sonnet-5-6
+OPENAI_API_KEY=
+OPENAI_MODEL=
+GEMINI_API_KEY=
+GEMINI_MODEL=
+COMPATIBLE_API_KEY=
+COMPATIBLE_MODEL=
+COMPATIBLE_BASE_URL=
