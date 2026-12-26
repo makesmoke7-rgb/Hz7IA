@@ -84,7 +84,7 @@ async function image(req: Request, env: Env) {
   try { prompt = String(((await req.json()) as any).prompt ?? "").trim(); } catch {}
   if (!prompt || prompt.length > 2048) return fail(400, "Descreva a imagem com até 2048 caracteres.");
   try {
-    const out = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt, steps: 4 });
+    const out = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt, steps: 8 });
     if (!out.image) return fail(502, "O gerador não devolveu imagem.");
     return reply(200, { image: out.image });
   } catch (e) {

@@ -81,12 +81,12 @@ async function copy(text, btn) {
 
 const system = () => `Você é a Hz7IA. Responda em português do Brasil, a menos que peçam outro idioma. Se não puder ajudar com algo, explique o motivo em uma frase e sugira uma alternativa permitida. ${$("persona").value} ${$("custom").value}`.trim();
 
-async function stream(messages, maxTokens, signal, onText) {
+async function stream(messages, maxTokens, signal, onText, sys = system()) {
   const t = $("temperature").value;
   const r = await fetch("/api/chat", {
     method: "POST", signal,
     headers: { authorization: "Bearer " + $("token").value },
-    body: JSON.stringify({ provider: $("provider").value, model: $("model").value.trim(), system: system(), messages, maxTokens, temperature: t === "" ? undefined : Number(t) }),
+    body: JSON.stringify({ provider: $("provider").value, model: $("model").value.trim(), system: sys, messages, maxTokens, temperature: t === "" ? undefined : Number(t) }),
   });
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `Erro ${r.status}`);
   const reader = r.body.getReader(), dec = new TextDecoder();
@@ -152,7 +152,16 @@ async function draw(chat, prompt) {
   render(); busy(true);
   $("log").lastElementChild.firstElementChild.innerHTML = '<p class="typing">Criando imagem...</p>';
   try {
-    const r = await fetch("/api/image", { method: "POST", signal: abort.signal, headers: { authorization: "Bearer " + $("token").value }, body: JSON.stringify({ prompt }) });
+    // O gerador entende melhor inglês: traduz com o modelo de chat; se falhar, usa o texto original.
+    let english = "";
+    try {
+      await stream([{ role: "user", content: prompt }], 2048, abort.signal, (t) => (english += t),
+        "Translate the user's image request into one English image-generation prompt. Keep every requested subject, color, style and detail, and do not add new subjects. Reply with the prompt only.");
+    } catch (e) {
+      if (abort.signal.aborted) throw e;
+      english = "";
+    }
+    const r = await fetch("/api/image", { method: "POST", signal: abort.signal, headers: { authorization: "Bearer " + $("token").value }, body: JSON.stringify({ prompt: (english.trim() || prompt).slice(0, 2048) }) });
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(data.error || `Erro ${r.status}`);
     reply.image = data.image;
